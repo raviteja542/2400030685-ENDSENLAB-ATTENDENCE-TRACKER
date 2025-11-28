@@ -1,0 +1,108 @@
+import React, { useReducer } from 'react';
+
+// --- 1. Initial State ---
+const initialStudents = [
+  { id: 101, name: 'Alice Smith', isPresent: false },
+  { id: 102, name: 'Bob Johnson', isPresent: false },
+  { id: 103, name: 'Charlie Brown', isPresent: false },
+  { id: 104, name: 'Diana Prince', isPresent: false },
+];
+
+// --- 2. Reducer Function ---
+function studentReducer(state, action) {
+  switch (action.type) {
+    case 'MARK_PRESENT':
+    case 'MARK_ABSENT':
+      // The map function returns a new array, ensuring immutability
+      return state.map(student => {
+        // If the student ID does not match the payload ID, return the student unchanged
+        if (student.id !== action.payload.id) {
+          return student;
+        }
+        // If the ID matches, return a new student object with the updated status
+        return {
+          ...student,
+          isPresent: action.type === 'MARK_PRESENT'
+        };
+      });
+
+    case 'RESET':
+      // Reset all students to absent
+      return state.map(student => ({
+        ...student,
+        isPresent: false
+      }));
+
+    default:
+      // If an unknown action is dispatched, return the current state
+      return state;
+  }
+}
+
+// --- 3. React Component ---
+function AttendanceTracker() {
+  // Use useReducer hook to manage the state and get the dispatch function
+  const [students, dispatch] = useReducer(studentReducer, initialStudents);
+
+  // Helper function to dispatch the student-specific actions
+  const handleToggleAttendance = (id, type) => {
+    dispatch({ type: type, payload: { id } });
+  };
+
+  return (
+    <div style={{ padding: '20px', fontFamily: 'Arial' }}>
+      <h2>📚 Student Attendance Tracker (using useReducer)</h2>
+
+      {/* Reset Button */}
+      <button
+        onClick={() => dispatch({ type: 'RESET' })}
+        style={{ padding: '10px 20px', marginBottom: '20px', backgroundColor: '#dc3545', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer' }}
+      >
+        🔄 RESET All Attendance
+      </button>
+      
+      {/* Attendance List Table */}
+      <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+        <thead>
+          <tr style={{ backgroundColor: '#f2f2f2' }}>
+            <th style={{ padding: '10px', border: '1px solid #ddd' }}>Student ID</th>
+            <th style={{ padding: '10px', border: '1px solid #ddd' }}>Name</th>
+            <th style={{ padding: '10px', border: '1px solid #ddd' }}>Status</th>
+            <th style={{ padding: '10px', border: '1px solid #ddd' }}>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {students.map(student => (
+            <tr key={student.id}>
+              <td style={{ padding: '10px', border: '1px solid #ddd' }}>{student.id}</td>
+              <td style={{ padding: '10px', border: '1px solid #ddd' }}>{student.name}</td>
+              <td style={{ padding: '10px', border: '1px solid #ddd', fontWeight: 'bold', color: student.isPresent ? 'green' : 'red' }}>
+                {student.isPresent ? 'PRESENT' : 'ABSENT'}
+              </td>
+              <td style={{ padding: '10px', border: '1px solid #ddd' }}>
+                {/* Button to toggle to the opposite state */}
+                {student.isPresent ? (
+                  <button
+                    onClick={() => handleToggleAttendance(student.id, 'MARK_ABSENT')}
+                    style={{ backgroundColor: '#ffc107', color: 'black', border: 'none', padding: '5px 10px', borderRadius: '3px', cursor: 'pointer' }}
+                  >
+                    Mark ABSENT
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => handleToggleAttendance(student.id, 'MARK_PRESENT')}
+                    style={{ backgroundColor: '#28a745', color: 'white', border: 'none', padding: '5px 10px', borderRadius: '3px', cursor: 'pointer' }}
+                  >
+                    Mark PRESENT
+                  </button>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default AttendanceTracker;
